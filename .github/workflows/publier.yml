@@ -1,0 +1,69 @@
+name: Publier sur npm
+
+# À chaque poussée sur main : les tests, sur la plus vieille version de Node
+# que le paquet annonce et sur une récente. S'ils passent et que la version de
+# package.json n'est pas encore sur npm, elle y est publiée.
+#
+# Publier une nouvelle version, c'est donc changer "version" dans package.json
+# et pousser. Une poussée qui ne change pas la version ne publie rien.
+#
+# Le secret NPM_TOKEN du dépôt porte le droit de publier : un jeton d'accès
+# « granular » de npm, limité au paquet @shardtown/cli en lecture et écriture,
+# avec le contournement de la double authentification (sans lui, npm refuse
+# toute publication qui ne vient pas d'une personne).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deux poussées rapprochées ne publient pas en même temps.
+concurrency:
+  group: publier
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: Tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  publier:
+    name: Publier
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: La version est-elle déjà sur npm ?
+        id: etat
+        run: |
+          version=$(node -p "require('./package.json').version")
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@shardtown%2fcli/$version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$code" in
+            200) echo "La version $version est déjà sur npm : rien à publier." ; echo "a_publier=non" >> "$GITHUB_OUTPUT" ;;
+            404) echo "La version $version n'est pas sur npm : on la publie." ; echo "a_publier=oui" >> "$GITHUB_OUTPUT" ;;
+            *)   echo "npm répond $code : on ne publie pas sans savoir." ; exit 1 ;;
+          esac
+
+      - name: Publier la version ${{ steps.etat.outputs.version }}
+        if: steps.etat.outputs.a_publier == 'oui'
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
