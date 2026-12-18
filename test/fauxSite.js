@@ -145,7 +145,7 @@ function creer({
             const ligne = (config[corps.guildId] ||= {});
             ligne[corps.module] = { ...(ligne[corps.module] || config['']?.[corps.module] || {}), ...valeurs };
             for (const cle of retirees) delete ligne[corps.module][cle];
-            journal.unshift({ id: 900 + journal.length, guildId: corps.guildId, module: corps.module, sens: 'reglages', avant: {}, apres: valeurs, parVous: true, par: 'hugo', quand: '2026-12-18T10:00:00.000Z' });
+            journal.unshift({ id: 900 + journal.length, guildId: corps.guildId, module: corps.module, sens: 'reglages', avant: {}, apres: valeurs, parVous: true, par: 'pixelune', quand: '2026-12-18T10:00:00.000Z' });
             return json(200, { success: true, journal: journal[0].id, valeurs, retirees });
         }
         if (route === 'POST /api/client/bot/modules/etat') {
