@@ -1,0 +1,44 @@
+{
+  "name": "@shardtown/cli",
+  "version": "0.1.0",
+  "description": "Réglez les modules de vos bots Discord Shardtown depuis un terminal, ou confiez-les à votre assistant IA : une ligne de commande et un serveur MCP.",
+  "keywords": [
+    "shardtown",
+    "discord",
+    "bot",
+    "cli",
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "assistant"
+  ],
+  "homepage": "https://shardtwn.fr/cli",
+  "bugs": {
+    "url": "https://github.com/shardtown/cli/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shardtown/cli.git"
+  },
+  "license": "MIT",
+  "author": "Shardtown",
+  "type": "commonjs",
+  "bin": {
+    "shardtown": "bin/shardtown.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
