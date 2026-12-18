@@ -47,6 +47,12 @@ function phraseDuRefus(statut, lu, reponse, site) {
         const dans = Number(reponse.headers.get('retry-after'));
         return `Trop de demandes d'affilée.${dans > 0 ? ` Réessayez dans ${Math.ceil(dans / 60)} min.` : ' Réessayez dans quelques minutes.'}`;
     }
+    // Un site qui ne connaît pas encore la ligne de commande : ses adresses n'y
+    // existent pas, et la demande de connexion, anonyme, bute sur le garde des
+    // formulaires. « csrf » tout seul ne dit rien à qui tape la commande.
+    if (lu?.error === 'csrf' || (statut === 404 && lu === null)) {
+        return `La ligne de commande n'est pas encore en service sur ${site}. Réessayez un peu plus tard.`;
+    }
     if (lu?.code === 'cli_premium') {
         return `${lu.error} Les formules : ${site}/premium`;
     }
@@ -97,7 +103,7 @@ function creerClient({ site, jeton = null, recuperer = globalThis.fetch }) {
         } catch { /* une page d'erreur qui n'est pas du JSON */ }
         if (!reponse.ok) {
             throw new ErreurApi(phraseDuRefus(reponse.status, lu, reponse, site), {
-                statut: reponse.status, code: lu?.code || null, corps: lu,
+                statut: reponse.status, code: lu?.code || (lu?.error === 'csrf' || (reponse.status === 404 && lu === null) ? 'pas_en_service' : null), corps: lu,
             });
         }
         if (lu === null) throw new ErreurApi(`Réponse illisible de ${site}.`, { statut: reponse.status, code: 'illisible' });

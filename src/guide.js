@@ -7,6 +7,11 @@
 
 const AIDE = `shardtown : régler les modules de vos bots Discord depuis un terminal.
 
+La session
+  shardtown                      Tapé seul : vous connecte, vous fait choisir le bot,
+                                 puis attend vos commandes, sans « shardtown » devant.
+  shardtown session              La même, si votre terminal ne l'ouvre pas tout seul.
+
 Se connecter
   shardtown connexion            Ouvre le navigateur ; recopiez-y le code affiché.
   shardtown deconnexion          Révoque l'accès de ce terminal.
@@ -61,7 +66,8 @@ const GUIDE = `SHARDTOWN EN LIGNE DE COMMANDE : MODE D'EMPLOI POUR UN ASSISTANT
 Tu règles les modules d'un bot Discord Shardtown pour la personne qui te parle.
 Chaque commande accepte --json : utilise-le toujours, réponses et refus sont
 alors du JSON sur la sortie standard. Code de sortie : 0 réussi, 1 refusé,
-2 commande mal écrite.
+2 commande mal écrite. Lance toujours une commande entière : « shardtown »
+seule ouvre une session faite pour une personne qui tape.
 
 1. VÉRIFIER LA CONNEXION
    shardtown moi --json

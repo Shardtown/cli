@@ -16,6 +16,7 @@ const { connecter, deconnecter } = require('./connexion');
 const { AFFICHAGES } = require('./affichage');
 const { creerServeur, echecDit } = require('./mcp');
 const { AIDE, GUIDE } = require('./guide');
+const session = require('./session');
 
 /** Chaque commande sous son nom, et sous ceux qu'on tape par habitude. */
 const NOMS = {
@@ -37,6 +38,7 @@ const NOMS = {
     journal: 'journal', log: 'journal',
     annuler: 'annuler', undo: 'annuler',
     mcp: 'mcp',
+    session: 'session', shell: 'session',
     guide: 'guide',
     aide: 'aide', help: 'aide',
     version: 'version',
@@ -54,7 +56,7 @@ async function toutLire(flux) {
 
 async function lancer(argv, {
     env = process.env, sortie = process.stdout, erreurs = process.stderr, entree = process.stdin,
-    recuperer = globalThis.fetch, ouvrirLaPage,
+    recuperer = globalThis.fetch, ouvrirLaPage, enSession = false,
 } = {}) {
     const dire = texte => sortie.write(`${texte}\n`);
     let enJson = argv.includes('--json');
@@ -80,7 +82,24 @@ async function lancer(argv, {
     const { donnes, options } = lu;
     enJson = !!options.json;
     if (options.version) return dire(version), 0;
-    if (options.aide || !lu.commande) return dire(AIDE), 0;
+    if (options.aide) return dire(AIDE), 0;
+
+    /**
+     * La session : une invite où chaque ligne est une commande. Les options
+     * données en l'ouvrant valent pour toute sa durée.
+     */
+    const ouvrirLaSession = () => session.ouvrir({
+        lancer, noms: NOMS, sortie, erreurs, entree, recuperer, ouvrirLaPage,
+        env: options.site ? { ...env, SHARDTOWN_SITE: options.site } : env,
+        depart: { bot: options.bot, serveur: options.serveur },
+    });
+    if (!lu.commande) {
+        // « shardtown » tapé seul par quelqu'un ouvre la session. Lancé par un
+        // programme, un assistant ou un tube, il n'y a personne pour taper la
+        // suite : on dit l'aide, comme toujours.
+        if (!enSession && !enJson && entree?.isTTY && sortie.isTTY) return ouvrirLaSession();
+        return dire(AIDE), 0;
+    }
     const commande = nomDeCommande(lu.commande);
     if (!commande) {
         return echouer(new ErreurDUsage(`Commande inconnue : ${lu.commande}. « shardtown aide » liste les commandes.`));
@@ -88,6 +107,7 @@ async function lancer(argv, {
     if (commande === 'aide') return dire(AIDE), 0;
     if (commande === 'guide') return dire(GUIDE), 0;
     if (commande === 'version') return dire(version), 0;
+    if (commande === 'session') return enSession ? (dire('La session est déjà ouverte.'), 0) : ouvrirLaSession();
 
     try {
         const site = siteLu(options.site || env.SHARDTOWN_SITE);
@@ -266,6 +286,8 @@ async function lancer(argv, {
             }
             case 'activer':
             case 'couper':
+                // Sans ce refus, un « --essai » ajouté par prudence couperait le module pour de bon.
+                if (options.essai) throw new actions.Refus('« --essai » ne vaut que pour « regler » : activer et couper agissent tout de suite.', { code: 'usage' });
                 rendre('basculer', await actions.basculer(cx, { module: donnes[0] || options.module, actif: commande === 'activer' }));
                 return 0;
             case 'controle':
@@ -275,6 +297,7 @@ async function lancer(argv, {
                 rendre('journal', await actions.journal(cx, { module: options.module || donnes[0] || null }));
                 return 0;
             case 'annuler':
+                if (options.essai) throw new actions.Refus('« --essai » ne vaut que pour « regler » : annuler agit tout de suite.', { code: 'usage' });
                 rendre('annuler', await actions.annuler(cx, { id: donnes[0] }));
                 return 0;
             default:

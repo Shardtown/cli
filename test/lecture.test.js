@@ -132,3 +132,22 @@ test('un fichier abîmé ne casse rien : on repart de zéro', () => {
         fs.rmSync(dossier, { recursive: true, force: true });
     }
 });
+
+test('un site qui ne connaît pas encore la ligne de commande le dit, au lieu d\'un code nu', async () => {
+    const { creerClient, ErreurApi } = require('../src/api');
+    const reponse = (statut, corps, type = 'application/json') => async () => new Response(corps, { status: statut, headers: { 'content-type': type } });
+    // La demande de connexion bute sur le garde des formulaires : 403 « csrf ».
+    const ferme = creerClient({ site: 'https://a.essai', recuperer: reponse(403, JSON.stringify({ error: 'csrf' })) });
+    await assert.rejects(ferme.appeler('ouvrirConnexion', { corps: {} }), (e) => {
+        assert.ok(e instanceof ErreurApi);
+        assert.strictEqual(e.code, 'pas_en_service');
+        assert.match(e.message, /n'est pas encore en service sur https:\/\/a\.essai/);
+        return true;
+    });
+    // Une adresse inconnue rend la page introuvable du site, pas du JSON.
+    const absent = creerClient({ site: 'https://a.essai', jeton: 'jr_a', recuperer: reponse(404, '<!doctype html>', 'text/html') });
+    await assert.rejects(absent.appeler('moi'), e => e.code === 'pas_en_service');
+    // Un 404 dit en JSON par le serveur garde sa phrase.
+    const dit = creerClient({ site: 'https://a.essai', jeton: 'jr_a', recuperer: reponse(404, JSON.stringify({ error: 'Bot introuvable' })) });
+    await assert.rejects(dit.appeler('bots'), e => e.message === 'Bot introuvable' && e.code === null);
+});

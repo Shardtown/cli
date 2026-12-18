@@ -7,8 +7,16 @@ npm install -g @shardtown/cli
 ```
 
 ```bash
-shardtown connexion
+shardtown
 ```
+
+Tapée seule, la commande ouvre une session : elle vous connecte par le navigateur, vous fait choisir le bot, puis attend vos commandes.
+
+```text
+shardtown> regler bienvenue salonId=#accueil message="Bienvenue {membre} !"
+```
+
+Chaque commande se lance aussi d'un coup, pour un script ou un assistant IA :
 
 ```bash
 shardtown regler bienvenue salonId=#accueil message="Bienvenue {membre} !"
@@ -18,6 +26,7 @@ Ce paquet contient deux choses : la commande `shardtown`, et un serveur MCP (`sh
 
 - [À quoi ça sert](#à-quoi-ça-sert)
 - [Installer](#installer)
+- [La session](#la-session)
 - [Se connecter](#se-connecter)
 - [Régler un bot](#régler-un-bot)
 - [Toutes les commandes](#toutes-les-commandes)
@@ -54,6 +63,35 @@ npx @shardtown/cli aide
 ```
 
 Fonctionne sur Windows, macOS et Linux, y compris sur une machine distante ou dans un conteneur.
+
+## La session
+
+```bash
+shardtown
+```
+
+Sans rien derrière, `shardtown` ouvre une invite. Vous n'avez plus qu'à y taper les commandes, sans « shardtown » devant :
+
+```text
+Shardtown 0.2.0, la ligne de commande.
+Connecté en tant que pixelune.
+
+Bot : Lumen (7)
+Serveur : Mon serveur (111111111111111111)
+
+shardtown> modules
+shardtown> reglages bienvenue
+shardtown> regler bienvenue salonId=#accueil message="Bienvenue {membre} !"
+shardtown> quitter
+```
+
+- **Elle vous connecte.** Si le terminal ne l'est pas encore, la session commence par la connexion par le navigateur.
+- **Elle fait choisir une fois.** Avec plusieurs bots ou plusieurs serveurs, vous en désignez un par son numéro ; il est retenu pour la suite. `utiliser --bot … --serveur …` en change.
+- **Tab complète.** Les commandes, les modules, les réglages d'un module, et après `=#` ou `=@` les salons et les rôles du serveur.
+- **Les guillemets sont les mêmes partout.** `message="Bonjour à tous"` garde l'espace ; entre guillemets simples, du JSON s'écrit tel quel (`liste:='[{"a": 1}]'`), sans les échappements que PowerShell demande.
+- **Ctrl+C** interrompt la commande en cours, ou vide la ligne ; sur une ligne vide, il quitte, comme `quitter` et Ctrl+D. `effacer` vide l'écran.
+
+La session s'ouvre quand quelqu'un est devant le terminal. Lancée par un script, un tube ou un assistant IA, `shardtown` seule affiche l'aide, comme avant : rien ne reste bloqué à attendre une frappe. Si votre terminal ne l'ouvre pas tout seul (certains terminaux sous Windows), `shardtown session` la demande.
 
 ## Se connecter
 
@@ -192,6 +230,7 @@ shardtown annuler 1234
 
 | Commande | Ce qu'elle fait |
 | --- | --- |
+| `shardtown`, `shardtown session` | Ouvre la session : une invite où les commandes s'enchaînent. |
 | `shardtown connexion` | Connecte ce terminal par le navigateur. `--sans-attendre` rend la main tout de suite ; relancer la commande termine. `--sans-navigateur` n'ouvre rien. |
 | `shardtown deconnexion` | Révoque l'accès de ce terminal. |
 | `shardtown moi` | Le compte connecté et sa formule. |
@@ -370,6 +409,7 @@ Le code tient en quelques fichiers :
 | `src/valeurs.js` | La lecture de `réglage=valeur`. |
 | `src/affichage.js` | La mise en phrases, hors `--json`. |
 | `src/mcp.js` | Le serveur MCP. |
+| `src/session.js` | La session ouverte par `shardtown` tapée seule. |
 | `src/guide.js` | L'aide et le guide pour les assistants. |
 | `src/rangement.js` | Le fichier où la connexion est rangée. |
 
@@ -391,7 +431,7 @@ shardtown login
 shardtown set bienvenue salonId=#welcome
 ```
 
-Sign-in happens in the browser: the terminal shows an eight-character code that you type on shardtwn.fr. The access it receives can only read and change module settings. It cannot delete a bot, read its token, or touch billing or the account, and the Shardtown server enforces this whatever the client sends. Requires the premium plan and Node.js 18 or later. Commands and messages are in French, with English aliases (`login`, `set`, `get`, `enable`, `disable`, `undo`, `--server`, `--dry-run`); `shardtown guide` prints instructions written for AI assistants.
+Sign-in happens in the browser: the terminal shows an eight-character code that you type on shardtwn.fr. The access it receives can only read and change module settings. It cannot delete a bot, read its token, or touch billing or the account, and the Shardtown server enforces this whatever the client sends. Requires the premium plan and Node.js 18 or later. Typed alone, `shardtown` opens an interactive session that signs you in, lets you pick the bot, then takes commands one after another with Tab completion. Commands and messages are in French, with English aliases (`login`, `set`, `get`, `enable`, `disable`, `undo`, `--server`, `--dry-run`); `shardtown guide` prints instructions written for AI assistants.
 
 ## Licence
 
