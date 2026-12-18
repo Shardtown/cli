@@ -1,6 +1,6 @@
 {
   "name": "@shardtown/cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Réglez les modules de vos bots Discord Shardtown depuis un terminal, ou confiez-les à votre assistant IA : une ligne de commande et un serveur MCP.",
   "keywords": [
     "shardtown",

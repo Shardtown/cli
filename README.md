@@ -73,7 +73,7 @@ shardtown
 Sans rien derrière, `shardtown` ouvre une invite. Vous n'avez plus qu'à y taper les commandes, sans « shardtown » devant :
 
 ```text
-Shardtown 0.2.0, la ligne de commande.
+Shardtown 0.2.1, la ligne de commande.
 Connecté en tant que pixelune.
 
 Bot : Lumen (7)
