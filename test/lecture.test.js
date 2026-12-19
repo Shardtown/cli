@@ -75,6 +75,19 @@ test('« := » envoie du JSON tel quel, null compris', () => {
     );
 });
 
+test('du JSON arrivé sans ses guillemets : le refus dit où ils sont passés', () => {
+    // Ce que PowerShell remet au programme pour embed:='{"titre":"Salut"}'.
+    const piste = /guillemets ne sont pas arrivés.*--fichier.*session/;
+    for (const mot of ['embed:={titre:Salut}', 'embed={titre:Salut,couleur:#2b5cff}', 'x:=[{nom:a}]']) {
+        assert.throws(() => valeurs.lire([mot], { fiche: CATALOGUE.bienvenue }), e => e instanceof Refus && e.code === 'usage' && piste.test(e.message), mot);
+    }
+    // Une autre faute de JSON ne reçoit pas ce conseil, qui la tromperait.
+    for (const mot of ['x:={"a":1,}', 'x:=[1,2', 'x:=[true,', 'x:=pas du json', 'x:={']) {
+        assert.throws(() => valeurs.lire([mot], { fiche: CATALOGUE.bienvenue }), e => /JSON illisible/.test(e.message) && !piste.test(e.message), mot);
+    }
+    assert.throws(() => valeurs.lire([], { duFichier: '{a:1}' }), e => /JSON illisible/.test(e.message) && !piste.test(e.message));
+});
+
 test('un fichier donne un objet, que les mots complètent', () => {
     assert.deepStrictEqual(
         valeurs.lire(['forme=carte'], { fiche: CATALOGUE.bienvenue, duFichier: '{"message":"Salut"}' }),

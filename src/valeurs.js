@@ -21,11 +21,21 @@ const { Refus } = require('./actions');
 
 const estObjet = v => !!v && typeof v === 'object' && !Array.isArray(v);
 
+/**
+ * `{titre:Salut}` : du JSON arrivé sans ses guillemets. PowerShell les retire
+ * en passant la ligne au programme, même entre apostrophes ; la personne a
+ * bien écrit, et « JSON illisible » seul ne lui dit pas où chercher.
+ */
+const SANS_GUILLEMETS = /^\s*[{[]\s*(?:[{[]\s*)*(?!true|false|null)[^\s"{}[\]\d-]/;
+
 function jsonLu(texte, cle, attendu) {
     try {
         return JSON.parse(texte);
     } catch {
-        throw new Refus(`${cle} : JSON illisible.${attendu ? ` Attendu : ${attendu}` : ''}`, { code: 'usage' });
+        const piste = cle !== '--fichier' && SANS_GUILLEMETS.test(texte)
+            ? ' Ses guillemets ne sont pas arrivés : certains terminaux, PowerShell en tête, les retirent. Mettez la valeur dans un fichier (--fichier valeurs.json), ou tapez « shardtown » seul : la session prend le JSON tel quel.'
+            : '';
+        throw new Refus(`${cle} : JSON illisible.${attendu ? ` Attendu : ${attendu}` : ''}${piste}`, { code: 'usage' });
     }
 }
 

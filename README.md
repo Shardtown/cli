@@ -64,32 +64,48 @@ npx @shardtown/cli aide
 
 Fonctionne sur Windows, macOS et Linux, y compris sur une machine distante ou dans un conteneur.
 
+Pour passer à la dernière version, la même commande avec `@latest` :
+
+```bash
+npm install -g @shardtown/cli@latest
+```
+
+`shardtown version` dit celle que vous avez. La session vous prévient quand une plus récente est sortie.
+
 ## La session
 
 ```bash
 shardtown
 ```
 
-Sans rien derrière, `shardtown` ouvre une invite. Vous n'avez plus qu'à y taper les commandes, sans « shardtown » devant :
+Sans rien derrière, `shardtown` ouvre sa session : le logo, votre compte, puis une invite dans son cadre. Vous n'avez plus qu'à y taper les commandes, sans « shardtown » devant :
 
 ```text
-Shardtown 0.2.1, la ligne de commande.
-Connecté en tant que pixelune.
+       ▗▄█
+      ▗██▙
+      ████▙▄       Shardtown CLI v0.3.0
+      ███▀▀███▄    pixelune · premium
+    ▗▟███  ▗███▙   shardtwn.fr
+ ▝███████▛▀▀▀▜██
+    ▀▀▀       ▐▌
 
-Bot : Lumen (7)
-Serveur : Mon serveur (111111111111111111)
+  Tapez une commande, sans « shardtown » devant. « aide » les liste toutes.
 
-shardtown> modules
-shardtown> reglages bienvenue
-shardtown> regler bienvenue salonId=#accueil message="Bienvenue {membre} !"
-shardtown> quitter
+──────────────────────────────────────────────────────────────────────
+❯ regler bienvenue forme=
+──────────────────────────────────────────────────────────────────────
+  carte   encadre
 ```
+
+Sous l'invite, une ligne dit en permanence quel bot et quel serveur vous réglez (`Lumen › Mon serveur`). Dès que vous tapez, elle montre ce que Tab compléterait, ou ce que le réglage en cours accepte.
 
 - **Elle vous connecte.** Si le terminal ne l'est pas encore, la session commence par la connexion par le navigateur.
 - **Elle fait choisir une fois.** Avec plusieurs bots ou plusieurs serveurs, vous en désignez un par son numéro ; il est retenu pour la suite. `utiliser --bot … --serveur …` en change.
-- **Tab complète.** Les commandes, les modules, les réglages d'un module, et après `=#` ou `=@` les salons et les rôles du serveur.
-- **Les guillemets sont les mêmes partout.** `message="Bonjour à tous"` garde l'espace ; entre guillemets simples, du JSON s'écrit tel quel (`liste:='[{"a": 1}]'`), sans les échappements que PowerShell demande.
+- **Tab complète.** Les commandes, les modules, les réglages d'un module, les valeurs d'un réglage à choix, et après `=#` ou `=@` les salons et les rôles du serveur.
+- **Elle prévient d'une nouvelle version.** Si une version plus récente est sortie, une ligne le dit sous l'en-tête, avec la commande pour l'avoir.
+- **Les guillemets sont les mêmes partout.** `message="Bonjour à tous"` garde l'espace. Du JSON se colle tel quel derrière `:=`, sans rien autour : `embed:={"titre": "Bienvenue", "couleur": "#2b5cff"}`. Hors de la session, PowerShell retire les guillemets du JSON avant de le remettre à la commande ; elle le dit quand cela arrive, et la session ou `--fichier` l'évitent.
 - **Ctrl+C** interrompt la commande en cours, ou vide la ligne ; sur une ligne vide, il quitte, comme `quitter` et Ctrl+D. `effacer` vide l'écran.
+- **Les couleurs suivent votre terminal.** `NO_COLOR=1` les retire toutes.
 
 La session s'ouvre quand quelqu'un est devant le terminal. Lancée par un script, un tube ou un assistant IA, `shardtown` seule affiche l'aide, comme avant : rien ne reste bloqué à attendre une frappe. Si votre terminal ne l'ouvre pas tout seul (certains terminaux sous Windows), `shardtown session` la demande.
 
@@ -271,6 +287,8 @@ Variables d'environnement, toutes facultatives :
 | `SHARDTOWN_SITE` | L'adresse du site, comme `--site`. |
 | `SHARDTOWN_CONFIG` | Le fichier où ranger la connexion. Par défaut `~/.config/shardtown/config.json` (`%APPDATA%\shardtown\config.json` sous Windows). |
 | `SHARDTOWN_JETON` | Un accès donné par l'environnement plutôt que par le fichier. |
+| `SHARDTOWN_SANS_NOUVELLES` | Mise à `1`, la session ne demande plus à npm si une version plus récente est sortie. |
+| `NO_COLOR` | Mise à `1`, la session s'affiche sans couleur. |
 
 ## Avec un assistant IA
 
@@ -362,6 +380,7 @@ La ligne de commande règle les modules, et rien d'autre. **C'est le serveur de 
 - **Il expire.** Un terminal qui ne sert plus pendant 90 jours est déconnecté de lui-même. Un compte garde dix terminaux au plus.
 - **Rangé chez vous.** L'accès est dans `~/.config/shardtown/config.json`, lisible par votre seul utilisateur, et n'est envoyé qu'à l'adresse du site qui l'a donné.
 - **Zéro dépendance.** Ce que vous installez est ce que vous lisez dans ce dépôt : quelques fichiers dans [`src/`](src), et les modules fournis avec Node.js.
+- **Une seule demande hors du site.** En s'ouvrant, la session demande à npm (`registry.npmjs.org`) le numéro de la dernière version du paquet, pour vous prévenir d'une mise à jour. Rien de votre compte n'y part, et `SHARDTOWN_SANS_NOUVELLES=1` la coupe. Les commandes lancées une à une, et le serveur MCP, ne la font jamais.
 
 Vous confiez la commande à un assistant IA : il agit avec cet accès-là, ni plus ni moins. Il peut régler vos modules de travers, et le journal permet d'y revenir ; il ne peut pas supprimer le bot ni toucher à votre abonnement.
 
@@ -387,6 +406,9 @@ Les écritures sont limitées à 60 par quart d'heure. Regroupez les réglages d
 **La connexion ne s'ouvre pas dans le navigateur.**
 Copiez l'adresse affichée dans le navigateur de votre choix, sur n'importe quel appareil.
 
+**Le logo ou le cadre de la session s'affichent mal.**
+La session se dessine avec les couleurs et les blocs de votre terminal. Windows Terminal, le terminal de VS Code, iTerm2 et les terminaux Linux récents les rendent bien ; un terminal plus ancien peut les approcher seulement. `NO_COLOR=1 shardtown` retire les couleurs, et les commandes lancées une à une (`shardtown modules`) n'ont aucun habillage.
+
 ## Développer
 
 ```bash
@@ -410,6 +432,8 @@ Le code tient en quelques fichiers :
 | `src/affichage.js` | La mise en phrases, hors `--json`. |
 | `src/mcp.js` | Le serveur MCP. |
 | `src/session.js` | La session ouverte par `shardtown` tapée seule. |
+| `src/ecran.js` | Ce que la session dessine : l'en-tête, le cadre de l'invite, les couleurs. |
+| `src/logo.js` | Le logo, en blocs de terminal. |
 | `src/guide.js` | L'aide et le guide pour les assistants. |
 | `src/rangement.js` | Le fichier où la connexion est rangée. |
 
